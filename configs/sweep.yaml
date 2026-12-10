@@ -1,0 +1,9 @@
+# The sweep: each run changes these settings on top of the --config file.
+seeds: [42, 7, 2026]   # seeds used to repeat the best settings of each model kind
+runs:
+  - {model_type: logreg, logreg_c: 0.01}
+  - {model_type: logreg, logreg_c: 0.1}
+  - {model_type: logreg, logreg_c: 1.0}
+  - {model_type: forest, forest_n_estimators: 100, forest_max_depth: 4, forest_min_samples_leaf: 5}
+  - {model_type: forest, forest_n_estimators: 200, forest_max_depth: 8, forest_min_samples_leaf: 5}
+  - {model_type: forest, forest_n_estimators: 300, forest_max_depth: 12, forest_min_samples_leaf: 2}

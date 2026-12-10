@@ -1,0 +1,15 @@
+# secrets
+.env
+# run logs (reports/ and registry/ are committed)
+runs/
+mlruns/
+# caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+.gradio/
+.venv/

@@ -1,0 +1,8 @@
+# Logistic regression settings. Environment variables and --set override these.
+seed: 42
+model_type: logreg
+logreg_c: 1.0
+threshold: 0.4
+runs_dir: runs
+registry_dir: registry
+reports_dir: reports
