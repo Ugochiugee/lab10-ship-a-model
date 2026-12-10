@@ -1,0 +1,8 @@
+run_id,model_type,settings,val_average_precision,val_roc_auc,val_recall,val_precision,val_f1,val_accuracy,val_threshold,val_n_rows,val_n_empty,val_caught_empty,val_missed_empty,val_false_alarms,val_true_quiet
+baseline,baseline,{},0.2517,0.5,0.0,0.0,0.0,0.7483,0.4,1200,302,0,302,0,898
+run_01,logreg,"{""logreg_c"": 0.01, ""model_type"": ""logreg""}",0.7632,0.894,0.6689,0.6871,0.6779,0.84,0.4,1200,302,202,100,92,806
+run_02,logreg,"{""logreg_c"": 0.1, ""model_type"": ""logreg""}",0.7624,0.893,0.6954,0.6774,0.6863,0.84,0.4,1200,302,210,92,100,798
+run_03,logreg,"{""logreg_c"": 1.0, ""model_type"": ""logreg""}",0.7618,0.8926,0.6921,0.6742,0.683,0.8383,0.4,1200,302,209,93,101,797
+run_04,forest,"{""forest_max_depth"": 4, ""forest_min_samples_leaf"": 5, ""forest_n_estimators"": 100, ""model_type"": ""forest""}",0.7233,0.8782,0.6987,0.6573,0.6774,0.8325,0.4,1200,302,211,91,110,788
+run_05,forest,"{""forest_max_depth"": 8, ""forest_min_samples_leaf"": 5, ""forest_n_estimators"": 200, ""model_type"": ""forest""}",0.7423,0.8885,0.702,0.6503,0.6752,0.83,0.4,1200,302,212,90,114,784
+run_06,forest,"{""forest_max_depth"": 12, ""forest_min_samples_leaf"": 2, ""forest_n_estimators"": 300, ""model_type"": ""forest""}",0.73,0.8868,0.7053,0.6554,0.6794,0.8325,0.4,1200,302,213,89,112,786

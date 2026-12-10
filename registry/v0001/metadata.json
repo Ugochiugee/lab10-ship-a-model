@@ -1,0 +1,70 @@
+{
+  "created_at": "2026-12-10T16:21:37+00:00",
+  "git_commit": "777a5e892335a94b88c84b10d66913a482837db1",
+  "settings": {
+    "seed": 42,
+    "model_type": "logreg",
+    "logreg_c": 1.0,
+    "forest_n_estimators": 200,
+    "forest_max_depth": 8,
+    "forest_min_samples_leaf": 5,
+    "threshold": 0.4,
+    "runs_dir": "runs",
+    "registry_dir": "registry",
+    "reports_dir": "reports"
+  },
+  "data": {
+    "source": "bike_data.make_station_hours() with default arguments",
+    "n_total": 6000,
+    "positive_rate": 0.2515,
+    "n_train": 3600,
+    "n_val": 1200,
+    "n_test": 1200,
+    "fingerprint": "556070d848212e2da87976755ae989b18e4d6225089e7308218867871cb8434c"
+  },
+  "selection_metric": "average_precision",
+  "baseline_val": {
+    "average_precision": 0.2517,
+    "roc_auc": 0.5,
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.0,
+    "accuracy": 0.7483,
+    "threshold": 0.4,
+    "n_rows": 1200,
+    "n_empty": 302,
+    "caught_empty": 0,
+    "missed_empty": 302,
+    "false_alarms": 0,
+    "true_quiet": 898
+  },
+  "val": {
+    "average_precision": 0.7618,
+    "roc_auc": 0.8926,
+    "recall": 0.6921,
+    "precision": 0.6742,
+    "f1": 0.683,
+    "accuracy": 0.8383,
+    "threshold": 0.4,
+    "n_rows": 1200,
+    "n_empty": 302,
+    "caught_empty": 209,
+    "missed_empty": 93,
+    "false_alarms": 101,
+    "true_quiet": 797
+  },
+  "test": null,
+  "test_scored_once": false,
+  "chosen": false,
+  "note": "Trained from a single config, before the sweep. Not the chosen model.",
+  "version": "v0001",
+  "library_versions": {
+    "python": "3.12.3",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.10.0",
+    "joblib": "1.6.0"
+  },
+  "model_file": "model.joblib",
+  "model_sha256": "c568132d95350096ac7931eac75777e54e64cb0df03c6516857e3041ba251e70"
+}
