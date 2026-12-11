@@ -13,15 +13,15 @@ def yaml_file(tmp_path):
 @pytest.mark.parametrize(
     ("env", "overrides", "expected_seed"),
     [
-        ({}, {}, 1),  # file beats the default (42)
-        ({"STATIONWATCH_SEED": "2"}, {}, 2),  # environment beats the file
-        ({"STATIONWATCH_SEED": "2"}, {"seed": "3"}, 3),  # override beats all
+        ({}, {}, 1),
+        ({"STATIONWATCH_SEED": "2"}, {}, 2),
+        ({"STATIONWATCH_SEED": "2"}, {"seed": "3"}, 3),
     ],
 )
 def test_precedence(yaml_file, env, overrides, expected_seed):
     cfg = load_config(yaml_file, env=env, overrides=overrides)
     assert cfg.seed == expected_seed
-    assert cfg.model_type == "forest"  # from the file, untouched by env/override
+    assert cfg.model_type == "forest"
 
 
 def test_defaults_without_file():
@@ -54,7 +54,7 @@ def test_misspelled_env_var_and_file_key(tmp_path):
 def test_config_is_frozen_and_overrides_parse():
     cfg = Config()
     with pytest.raises(AttributeError):
-        cfg.seed = 5  # type: ignore[misc]
+        cfg.seed = 5
     assert parse_overrides(["seed=7", "threshold=0.3"]) == {
         "seed": "7",
         "threshold": "0.3",

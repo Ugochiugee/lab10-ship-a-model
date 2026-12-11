@@ -22,7 +22,6 @@ def test_split_sizes_and_no_overlap(df):
     assert not train_idx & test_idx
     assert not val_idx & test_idx
     assert len(train_idx | val_idx | test_idx) == len(df)
-    # stratified: each part keeps about 1 in 4 positives
     for y in (s.y_train, s.y_val, s.y_test):
         assert abs(y.mean() - df["runs_empty"].mean()) < 0.01
 
@@ -38,7 +37,7 @@ def test_same_seed_repeats_exactly_and_new_seed_changes_fingerprint(df):
     cfg = Config(model_type="forest", **FAST_FOREST)
     m1, fp1 = _run(df, cfg)
     m2, fp2 = _run(df, cfg)
-    assert m1 == m2  # identical, not just close
+    assert m1 == m2
     assert fp1 == fp2
     _, fp3 = _run(df, Config(model_type="forest", seed=7, **FAST_FOREST))
     assert fp3 != fp1
@@ -53,7 +52,7 @@ def test_chosen_model_beats_baseline(df):
     m = train.evaluate(model, s.X_val, s.y_val, cfg.threshold)
     metric = train.SELECTION_METRIC
     assert m[metric] > b[metric] + 0.3
-    assert b["caught_empty"] == 0  # the baseline never warns
+    assert b["caught_empty"] == 0
 
 
 def test_run_log_records_and_finds_best(tmp_path):
@@ -65,4 +64,4 @@ def test_run_log_records_and_finds_best(tmp_path):
     assert [r["run_id"] for r in runs] == ["baseline", "a", "b"]
     assert runs[1]["git_commit"] == "abc"
     assert runs[1]["data_fingerprint"] == "fp"
-    assert log.best("average_precision")["run_id"] == "b"  # baseline excluded
+    assert log.best("average_precision")["run_id"] == "b"

@@ -1,10 +1,3 @@
-"""Gradio app. Serves the version named by MODEL_ROOT and MODEL_VERSION.
-
-python -m stationwatch.serve
-"""
-
-from __future__ import annotations
-
 import os
 import sys
 from typing import Any
@@ -15,7 +8,7 @@ from bike_data import FEATURES
 
 from . import registry
 
-# Allowed ranges for each input: (low, high, whole number?)
+# (min, max, is_int)
 LIMITS: dict[str, tuple[float, float, bool]] = {
     "hour": (5, 22, True),
     "weekday": (0, 6, True),
@@ -33,7 +26,6 @@ class InputError(ValueError):
 
 
 def check_inputs(raw: dict[str, Any]) -> dict[str, float]:
-    """Return clean inputs, or raise InputError with one clear message."""
     clean, problems = {}, []
     for name in FEATURES:
         value = raw.get(name)
@@ -46,7 +38,7 @@ def check_inputs(raw: dict[str, Any]) -> dict[str, float]:
         except (TypeError, ValueError):
             problems.append(f"{name} must be a number, got {value!r}")
             continue
-        if number != number:  # NaN
+        if number != number:
             problems.append(f"{name} is missing")
             continue
         if whole and not number.is_integer():

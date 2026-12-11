@@ -1,7 +1,3 @@
-"""Build, fit and score models."""
-
-from __future__ import annotations
-
 import numpy as np
 import pandas as pd
 from sklearn.dummy import DummyClassifier
@@ -21,9 +17,7 @@ from sklearn.preprocessing import StandardScaler
 
 from .config import Config
 
-# The measure the model is chosen on. About 1 row in 4 is a 1, so accuracy
-# flatters a model that always says "no". Average precision (area under the
-# precision-recall curve) only rewards ranking the empty stations high.
+# only ~25% positives so accuracy is misleading, use PR-AUC
 SELECTION_METRIC = "average_precision"
 
 
@@ -34,7 +28,7 @@ def build_model(cfg: Config):
                 ("scale", StandardScaler()),
                 (
                     "clf",
-                    # scikit-learn 1.10 replaced C with alpha = 1 / C.
+                    # sklearn 1.10 deprecated C, alpha = 1/C
                     LogisticRegression(
                         alpha=1.0 / cfg.logreg_c, max_iter=1000, random_state=cfg.seed
                     ),
@@ -51,7 +45,6 @@ def build_model(cfg: Config):
 
 
 def build_baseline() -> DummyClassifier:
-    """Always predicts the most common label (0, 'does not run empty')."""
     return DummyClassifier(strategy="most_frequent")
 
 
@@ -60,7 +53,6 @@ def fit(model, X: pd.DataFrame, y: pd.Series):
 
 
 def evaluate(model, X: pd.DataFrame, y: pd.Series, threshold: float) -> dict:
-    """Metrics at the warning threshold, plus threshold-free ones."""
     proba = model.predict_proba(X)[:, 1]
     pred = (proba >= threshold).astype(int)
     tn, fp, fn, tp = confusion_matrix(y, pred, labels=[0, 1]).ravel()
@@ -85,7 +77,7 @@ def evaluate(model, X: pd.DataFrame, y: pd.Series, threshold: float) -> dict:
 def recall_by_group(
     model, X: pd.DataFrame, y: pd.Series, threshold: float
 ) -> dict[str, dict]:
-    """Where the model misses most: share of empty stations caught, by group."""
+    # recall for different groups of rows
     proba = model.predict_proba(X)[:, 1]
     pred = proba >= threshold
     rush = X["hour"].isin([7, 8, 9, 16, 17, 18]) & (X["weekday"] < 5)

@@ -1,4 +1,3 @@
-# Random forest settings.
 seed: 42
 model_type: forest
 forest_n_estimators: 200

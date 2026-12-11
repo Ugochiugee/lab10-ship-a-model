@@ -1,11 +1,3 @@
-"""Command line: run the sweep, or train and save one model.
-
-python -m stationwatch.cli sweep --config configs/base.yaml --sweep configs/sweep.yaml
-python -m stationwatch.cli train --config configs/forest.yaml --register
-"""
-
-from __future__ import annotations
-
 import argparse
 import csv
 import json
@@ -22,7 +14,7 @@ from .config import Config, ConfigError, load_config, parse_overrides, with_sett
 from .tracking import RunLog, git_commit
 
 METRIC = train.SELECTION_METRIC
-# If candidates are tied, prefer the simpler model: fewer parts, easier to explain.
+# tie break: simpler model wins
 SIMPLICITY_ORDER = {"logreg": 0, "forest": 1}
 
 
@@ -68,14 +60,13 @@ def run_sweep(cfg: Config, sweep_path: str, register: bool = False) -> dict:
     reports = Path(cfg.reports_dir)
     reports.mkdir(parents=True, exist_ok=True)
 
-    # 1. Baseline on the same validation rows.
+    # baseline
     base_val = baseline_scores(cfg, split)
     rows = [{"run_id": "baseline", "model_type": "baseline", "settings": "{}"}]
     rows[0].update({f"val_{k}": v for k, v in base_val.items()})
     log.log("baseline", {"model_type": "baseline"}, fp, base_val, commit)
     print(f"baseline   {METRIC}={base_val[METRIC]:.4f}")
 
-    # 2. The sweep: validation metrics only.
     results = []
     for i, settings in enumerate(runs_spec, start=1):
         run_cfg = with_settings(cfg, settings, f"sweep file {sweep_path}")
@@ -97,7 +88,7 @@ def run_sweep(cfg: Config, sweep_path: str, register: bool = False) -> dict:
         writer.writeheader()
         writer.writerows(rows)
 
-    # 3. Repeat the best settings of each kind of model on several seeds.
+    # rerun best of each model type on the other seeds
     candidates = []
     for kind in sorted({r["cfg"].model_type for r in results}):
         best = max(
@@ -128,7 +119,7 @@ def run_sweep(cfg: Config, sweep_path: str, register: bool = False) -> dict:
             }
         )
 
-    # 4. Choose on validation. Tied = seed ranges overlap with the top mean's.
+    # tied if seed ranges overlap
     top = max(candidates, key=lambda c: c["mean"])
     tied = [c for c in candidates if c["max"] >= top["min"] and c["min"] <= top["max"]]
     chosen = min(tied, key=lambda c: (SIMPLICITY_ORDER[c["model_type"]], -c["mean"]))
@@ -139,7 +130,7 @@ def run_sweep(cfg: Config, sweep_path: str, register: bool = False) -> dict:
     )
     print(f"chosen: {chosen['run_id']} ({chosen['model_type']}) because {reason}")
 
-    # 5. Score the test rows once, for the chosen model only.
+    # test set, chosen model only
     chosen_cfg: Config = chosen["cfg"]
     model, val = fit_and_score(chosen_cfg, split)
     test = train.evaluate(model, split.X_test, split.y_test, chosen_cfg.threshold)
@@ -189,7 +180,6 @@ def run_sweep(cfg: Config, sweep_path: str, register: bool = False) -> dict:
 
 
 def run_train(cfg: Config, register: bool = False) -> dict:
-    """Train one model from the config. Validation only; the test rows stay unseen."""
     df = data.load_data()
     split = data.split_data(df, cfg.seed)
     fp = data.fingerprint(split.X_train, split.y_train)

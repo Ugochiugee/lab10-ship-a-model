@@ -1,5 +1,4 @@
-# The sweep: each run changes these settings on top of the --config file.
-seeds: [42, 7, 2026]   # seeds used to repeat the best settings of each model kind
+seeds: [42, 7, 2026]
 runs:
   - {model_type: logreg, logreg_c: 0.01}
   - {model_type: logreg, logreg_c: 0.1}

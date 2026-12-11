@@ -1,7 +1,3 @@
-"""Write MODEL_CARD.md from a version's saved metadata. No numbers typed by hand."""
-
-from __future__ import annotations
-
 from typing import Any
 
 REQUIRED_HEADINGS = ("Intended use", "Model", "Data", "Results", "Limits")

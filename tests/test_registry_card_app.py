@@ -61,8 +61,7 @@ def test_damaged_model_file_is_refused(tmp_path, fitted):
     model, meta = fitted
     v = registry.save_version(model, meta, tmp_path)
     path = tmp_path / v / registry.MODEL_FILE
-    # Appending bytes leaves a pickle that joblib would still load,
-    # so only the hash check can catch it.
+    # joblib still loads this, only the hash check catches it
     path.write_bytes(path.read_bytes() + b"tampered")
     with pytest.raises(registry.IntegrityError, match="Refusing to load"):
         registry.load_version(tmp_path, v)

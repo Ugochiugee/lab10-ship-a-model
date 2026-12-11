@@ -1,12 +1,3 @@
-"""Versioned model storage: registry/v0001/, v0002/, ...
-
-Model files are joblib pickles. Loading a pickle can run code, so this module
-only loads files it saved itself, and refuses any file whose SHA-256 does not
-match the hash written in metadata.json at save time.
-"""
-
-from __future__ import annotations
-
 import hashlib
 import json
 import platform
@@ -62,14 +53,13 @@ def list_versions(root: str | Path) -> list[str]:
 def save_version(
     model, metadata: dict[str, Any], root: str | Path, card_writer=None
 ) -> str:
-    """Save into the next free version folder. Never overwrites."""
     root = Path(root)
     root.mkdir(parents=True, exist_ok=True)
     existing = list_versions(root)
     number = int(existing[-1][1:]) + 1 if existing else 1
     version = f"v{number:04d}"
     folder = root / version
-    folder.mkdir(exist_ok=False)  # fails rather than overwrite
+    folder.mkdir(exist_ok=False)
 
     model_path = folder / MODEL_FILE
     joblib.dump(model, model_path)
@@ -105,7 +95,7 @@ def load_metadata(root: str | Path, version: str | None = None) -> dict[str, Any
 
 
 def load_version(root: str | Path, version: str | None = None):
-    """Return (model, metadata). Refuses a model file whose hash has changed."""
+    # joblib files are pickles, check the hash before loading
     version = resolve_version(root, version)
     meta = load_metadata(root, version)
     model_path = Path(root) / version / meta["model_file"]

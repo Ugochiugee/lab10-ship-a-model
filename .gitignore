@@ -1,6 +1,5 @@
 # secrets
 .env
-# run logs (reports/ and registry/ are committed)
 runs/
 mlruns/
 # caches

@@ -1,7 +1,3 @@
-"""Write every run down as it happens, one JSON line per run."""
-
-from __future__ import annotations
-
 import json
 import subprocess
 from datetime import UTC, datetime
@@ -10,7 +6,6 @@ from typing import Any
 
 
 def git_commit() -> str:
-    """The current Git commit, or 'unknown' outside a repository."""
     try:
         out = subprocess.run(
             ["git", "rev-parse", "HEAD"],

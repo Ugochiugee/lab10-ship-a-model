@@ -1,12 +1,3 @@
-"""Settings for stationwatch.
-
-Order of precedence, weakest first:
-defaults in this file < YAML file < STATIONWATCH_* environment variables
-< command-line overrides.
-"""
-
-from __future__ import annotations
-
 import difflib
 import os
 from collections.abc import Mapping
@@ -21,7 +12,7 @@ MODEL_TYPES = ("logreg", "forest")
 
 
 class ConfigError(ValueError):
-    """Raised when a setting is unknown or has an invalid value."""
+    pass
 
 
 @dataclass(frozen=True)
@@ -72,7 +63,6 @@ class Config:
         return asdict(self)
 
     def model_settings(self) -> dict[str, Any]:
-        """Only the settings that describe the model itself."""
         if self.model_type == "logreg":
             return {"model_type": "logreg", "logreg_c": self.logreg_c}
         return {
@@ -96,20 +86,20 @@ def _check_name(name: str, source: str) -> None:
 def _convert(name: str, value: Any, source: str) -> Any:
     kind = _TYPES[name]
     try:
-        if kind == "int":
+        if kind is int:
             if isinstance(value, bool) or (
                 isinstance(value, float) and not value.is_integer()
             ):
                 raise ValueError
             return int(value)
-        if kind == "float":
+        if kind is float:
             if isinstance(value, bool):
                 raise ValueError
             return float(value)
         return str(value)
     except (TypeError, ValueError):
         raise ConfigError(
-            f"Setting {name!r} from {source} must be {kind}, got {value!r}"
+            f"Setting {name!r} from {source} must be {kind.__name__}, got {value!r}"
         ) from None
 
 
@@ -128,7 +118,7 @@ def load_config(
     env: Mapping[str, str] | None = None,
     overrides: Mapping[str, Any] | None = None,
 ) -> Config:
-    """Build one checked Config from defaults, file, environment and overrides."""
+    # defaults < yaml < env vars < command line
     env = os.environ if env is None else env
     values: dict[str, Any] = {}
 
@@ -151,7 +141,6 @@ def load_config(
 
 
 def with_settings(cfg: Config, settings: Mapping[str, Any], source: str) -> Config:
-    """A new checked Config with some settings changed (used by the sweep)."""
     values = cfg.to_dict()
     for name, value in settings.items():
         _check_name(name, source)
@@ -160,7 +149,7 @@ def with_settings(cfg: Config, settings: Mapping[str, Any], source: str) -> Conf
 
 
 def parse_overrides(items: list[str] | None) -> dict[str, str]:
-    """Turn ["seed=1", "threshold=0.3"] into a dict."""
+    # ["seed=1"] -> {"seed": "1"}
     result = {}
     for item in items or []:
         if "=" not in item:

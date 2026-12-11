@@ -1,4 +1,3 @@
-# Logistic regression settings. Environment variables and --set override these.
 seed: 42
 model_type: logreg
 logreg_c: 1.0
